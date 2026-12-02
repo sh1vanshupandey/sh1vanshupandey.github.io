@@ -387,3 +387,6 @@ img.project-logo[src*="/icons/"] { border-radius: 26%; box-shadow: 0 0 0 1px col
 
 /* Small screens: keep long addresses and cards inside the viewport. */
 .email-group{max-width:100%}.email-group .email-link{min-width:0;overflow-wrap:anywhere}.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}.footer-links a{overflow-wrap:anywhere}.hero-photo{grid-row: auto}@media(max-width:40rem){.hero-photo{grid-row:1 / span 2}} 
+
+/* Print the current web CV without navigation or controls. */
+.cv-when:empty{display:none}.cv-list li .cv-what{min-width:0}.cv-actions button{cursor:pointer}@media(max-width:40rem){.cv-list .cv-detail{grid-column:1}}@media print{:root,:root[data-theme="light"]{--bg:#fff;--surface:#fff;--text:#111;--muted:#444;--faint:#444;--border:#ccc;--accent:#111;color-scheme:light}body{font-size:10pt;line-height:1.4;background:#fff;color:#111}main{max-width:none;padding:0}.site-header,.site-footer,.skip-link,.cv-actions{display:none!important}main.page> :not(.wide){max-width:none}.cv-list li{break-inside:avoid}.cv-section{margin-top:1rem}a{color:#111;text-decoration:none}.cv-when{white-space:normal}}
