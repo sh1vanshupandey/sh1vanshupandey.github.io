@@ -1,49 +1,52 @@
-// Light/dark toggle. Dark is the default; choosing light is remembered in
-// localStorage, and switching back to dark clears the saved choice.
+// The dark theme remains the default; remember a visitor's choice.
 (function () {
-  var root = document.documentElement;
-  var button = document.querySelector(".theme-toggle");
-  if (button) {
-    button.addEventListener("click", function () {
-      var toLight = root.dataset.theme !== "light";
+  const root = document.documentElement;
+  const theme = document.querySelector(".theme-toggle");
+  function syncTheme() {
+    const light = root.dataset.theme === "light";
+    if (theme) {
+      const label = light ? "Switch to dark mode" : "Switch to light mode";
+      theme.setAttribute("aria-label", label);
+      theme.title = label;
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#faf9f6" : "#101923");
+  }
+  syncTheme();
+  theme?.addEventListener("click", () => {
+    const toLight = root.dataset.theme !== "light";
+    if (toLight) root.dataset.theme = "light";
+    else delete root.dataset.theme;
+    try {
+      if (toLight) localStorage.setItem("theme", "light");
+      else localStorage.removeItem("theme");
+    } catch (_) {}
+    syncTheme();
+  });
+  document.querySelectorAll(".copy-email").forEach(button => {
+    button.addEventListener("click", async () => {
+      const email = button.dataset.copy;
+      const announcement = button.querySelector(".sr-only");
+      let success = false;
       try {
-        if (toLight) { root.dataset.theme = "light"; localStorage.setItem("theme", "light"); }
-        else { delete root.dataset.theme; localStorage.removeItem("theme"); }
-      } catch (e) {
-        if (toLight) root.dataset.theme = "light"; else delete root.dataset.theme;
+        await navigator.clipboard.writeText(email);
+        success = true;
+      } catch (_) {
+        const input = document.createElement("textarea");
+        input.value = email;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        try { success = document.execCommand("copy"); } catch (_) {}
+        input.remove();
+        button.focus();
       }
-    });
-  }
-
-  // Publications: "All" / "First author" filter.
-  var filter = document.querySelector("[data-pub-filter]");
-  if (filter) {
-    var target = document.querySelector(filter.getAttribute("data-pub-filter"));
-    filter.addEventListener("click", function (event) {
-      var b = event.target.closest("button");
-      if (!b) return;
-      filter.querySelectorAll("button").forEach(function (x) {
-        x.setAttribute("aria-pressed", String(x === b));
-      });
-      target.classList.toggle("only-first", b.dataset.value === "first");
-    });
-  }
-
-  // Copy-email button: copies the address and shows a checkmark briefly.
-  document.querySelectorAll(".copy-email").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var text = b.getAttribute("data-copy");
-      var done = function () {
-        b.classList.add("copied");
-        b.querySelector(".sr-only").textContent = "Email address copied";
-        setTimeout(function () { b.classList.remove("copied"); b.querySelector(".sr-only").textContent = ""; }, 1600);
-      };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done);
-      } else {
-        var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t);
-        t.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(t);
-      }
+      if (success) button.classList.add("copied");
+      announcement.textContent = success ? "Email address copied" : "Could not copy email address";
+      setTimeout(() => {
+        button.classList.remove("copied");
+        announcement.textContent = "";
+      }, 1600);
     });
   });
 })();
