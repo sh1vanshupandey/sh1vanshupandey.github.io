@@ -455,3 +455,10 @@ img.project-logo[src*="/icons/"] { border-radius: 26%; box-shadow: 0 0 0 1px col
   .photo-tile, .photo-tile img, .photo-view { transition: none !important; }
   .photo-tile:hover, .photo-tile:hover img { transform: none; }
 }
+
+
+/* Four featured projects in the existing card format; only the homepage grid changes. */
+.research-thumbnails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.research-thumbnails .card-media { background: var(--surface); }
+.research-thumbnails .card-media img { object-fit: cover; }
+@media (max-width: 40rem) { .research-thumbnails { grid-template-columns: 1fr; } }
